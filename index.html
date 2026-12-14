@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dasbor Guru - Rekap Nilai Transisi Morph</title>
+  <style>
+    :root {
+      --bg-deep: #060918;
+      --bg-card: #101733;
+      --bg-card-alt: #162047;
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 15%, #172554 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 18px 60px;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 23, 51, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-cyan);
+    }
+
+    .teacher-badge {
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 1.65rem; color: #ffffff; margin-bottom: 6px; }
+    h2 { font-size: 1.2rem; color: var(--accent-cyan); margin-bottom: 12px; }
+    p { margin-bottom: 12px; }
+    .muted { color: var(--text-muted); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .stat-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .input-field {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: #080d22;
+      color: #ffffff;
+      font-size: 0.94rem;
+      min-width: 240px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo)); color: #060918; }
+    .btn-emerald { background: var(--accent-emerald); color: #060918; }
+    .btn-secondary { background: var(--bg-card-alt); color: var(--text-main); border: 1px solid var(--border-soft); }
+    .btn-danger { background: rgba(251, 113, 133, 0.16); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .score-high { background: rgba(52, 211, 153, 0.18); color: var(--accent-emerald); }
+    .score-mid { background: rgba(251, 191, 36, 0.18); color: var(--accent-amber); }
+    .score-low { background: rgba(251, 113, 133, 0.18); color: var(--accent-rose); }
+
+    .import-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-header">
+      <div class="brand-tag">
+        <span>TRANSISI <i>MORPH</i> DI POWERPOINT</span>
+      </div>
+      <span class="teacher-badge">Dasbor Khusus Guru</span>
+    </div>
+
+    <div class="card">
+      <h1>Rekapitulasi Nilai Asesmen <i>Morph</i> Siswa</h1>
+      <p class="muted">
+        Seluruh hasil pengerjaan siswa pada peramban ini otomatis tercatat di bawah. Apabila siswa mengerjakan dari perangkat pribadi yang terpisah, guru dapat menempelkan <strong>Kode Laporan Siswa</strong> pada kolom impor di bagian bawah.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Siswa Mengerjakan</div>
+          <div class="stat-val" style="color: var(--accent-cyan);" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rata-Rata Nilai Kelas</div>
+          <div class="stat-val" style="color: var(--accent-emerald);" id="statAvg">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nilai Tertinggi</div>
+          <div class="stat-val" style="color: var(--accent-amber);" id="statMax">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nilai Terendah</div>
+          <div class="stat-val" style="color: var(--accent-rose);" id="statMin">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="text"
+          id="searchFilter"
+          class="input-field"
+          placeholder="Cari nama siswa atau kelas..."
+          oninput="renderTable()"
+        />
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-primary" onclick="renderTable()">Muat Ulang Data</button>
+          <button class="btn btn-emerald" onclick="exportCSV()">Unduh Excel (CSV)</button>
+          <button class="btn btn-secondary" onclick="copyReport()">Salin Laporan Teks</button>
+          <button class="btn btn-danger" onclick="clearAllRecords()">Hapus Semua Data</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th>Jawaban Benar</th>
+              <th>Skor Akhir</th>
+              <th>Kategori</th>
+              <th>Waktu Selesai</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="scoreTableBody">
+            <tr>
+              <td colspan="8" style="text-align: center; color: var(--text-muted);">Belum ada data nilai siswa yang tersimpan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Impor Nilai dari Kode Laporan Siswa</h2>
+      <p class="muted">
+        Jika siswa mengerjakan asesmen melalui ponsel atau laptop pribadi mereka, minta siswa menyalin <strong>Kode Laporan</strong> (diawali teks <code>MORPH-...</code>) lalu tempelkan pada kolom di bawah untuk menambahkan nilainya ke tabel rekap ini.
+      </p>
+      <div class="import-box">
+        <input
+          type="text"
+          id="importCodeInput"
+          class="input-field"
+          style="flex: 1;"
+          placeholder="Tempel kode laporan siswa di sini (contoh: MORPH-eyJuYW1lIjoi...)"
+        />
+        <button class="btn btn-primary" onclick="importStudentCode()">Tambahkan ke Rekap</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'morph_astronot_scores';
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getCategory(score) {
+      if (score >= 85) return { label: 'Sangat Baik', cls: 'score-high' };
+      if (score >= 70) return { label: 'Tuntas', cls: 'score-mid' };
+      return { label: 'Perlu Bimbingan', cls: 'score-low' };
+    }
+
+    function renderTable() {
+      const allRecords = getRecords();
+      const keyword = document.getElementById('searchFilter').value.trim().toLowerCase();
+
+      const filtered = allRecords.filter(r =>
+        r.name.toLowerCase().includes(keyword) ||
+        r.className.toLowerCase().includes(keyword)
+      );
+
+      document.getElementById('statTotal').textContent = allRecords.length;
+
+      if (allRecords.length === 0) {
+        document.getElementById('statAvg').textContent = '0';
+        document.getElementById('statMax').textContent = '0';
+        document.getElementById('statMin').textContent = '0';
+      } else {
+        const scores = allRecords.map(r => Number(r.score));
+        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        document.getElementById('statAvg').textContent = avg;
+        document.getElementById('statMax').textContent = Math.max(...scores);
+        document.getElementById('statMin').textContent = Math.min(...scores);
+      }
+
+      const tbody = document.getElementById('scoreTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Tidak ada data nilai siswa yang sesuai.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const cat = getCategory(r.score);
+        const originalIndex = allRecords.indexOf(r);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(r.className)}</td>
+            <td>${r.correct} / ${r.total}</td>
+            <td><span class="score-pill ${cat.cls}">${r.score}</span></td>
+            <td>${cat.label}</td>
+            <td>${escapeHtml(r.time)}</td>
+            <td>
+              <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="deleteRow(${originalIndex})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteRow(index) {
+      if (!confirm('Hapus data nilai siswa ini?')) return;
+      const records = getRecords();
+      records.splice(index, 1);
+      saveRecords(records);
+      renderTable();
+    }
+
+    function clearAllRecords() {
+      if (!confirm('Apakah Anda yakin ingin menghapus seluruh data nilai siswa?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderTable();
+    }
+
+    function importStudentCode() {
+      const raw = document.getElementById('importCodeInput').value.trim();
+      if (!raw.startsWith('MORPH-')) {
+        alert('Format kode tidak valid. Pastikan kode diawali dengan MORPH-');
+        return;
+      }
+      try {
+        const base64Part = raw.replace('MORPH-', '');
+        const jsonStr = decodeURIComponent(escape(atob(base64Part)));
+        const data = JSON.parse(jsonStr);
+
+        if (!data.name || typeof data.score === 'undefined') {
+          throw new Error('Data tidak lengkap');
+        }
+
+        const records = getRecords();
+        records.push(data);
+        saveRecords(records);
+        document.getElementById('importCodeInput').value = '';
+        renderTable();
+        alert(`Data nilai milik ${data.name} (${data.className}) berhasil ditambahkan.`);
+      } catch (e) {
+        alert('Gagal membaca kode laporan. Pastikan seluruh teks kode tersalin dengan lengkap.');
+      }
+    }
+
+    function copyReport() {
+      const records = getRecords();
+      if (records.length === 0) {
+        alert('Belum ada data nilai siswa untuk disalin.');
+        return;
+      }
+      let text = 'REKAPITULASI NILAI ASESMEN TRANSISI MORPH\n';
+      text += 'No | Nama Siswa | Kelas | Benar | Skor | Waktu\n';
+      records.forEach((r, i) => {
+        text += `${i + 1}. ${r.name} | ${r.className} | ${r.correct}/${r.total} | ${r.score} | ${r.time}\n`;
+      });
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Laporan rekap nilai berhasil disalin ke papan klip.');
+      });
+    }
+
+    function exportCSV() {
+      const records = getRecords();
+      if (records.length === 0) {
+        alert('Belum ada data nilai siswa untuk diunduh.');
+        return;
+      }
+      let csv = 'No,Nama Siswa,Kelas,Jawaban Benar,Total Soal,Skor Akhir,Waktu Selesai\n';
+      records.forEach((r, i) => {
+        csv += `${i + 1},"${r.name.replace(/"/g, '""')}","${r.className.replace(/"/g, '""')}",${r.correct},${r.total},${r.score},"${r.time}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Nilai_Asesmen_Morph.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) renderTable();
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
